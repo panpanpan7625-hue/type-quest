@@ -94,13 +94,12 @@ em{color:var(--hp);font-style:normal;font-weight:700;text-align:center}
 <p class="mut">排出率：コモン 70% ／ レア 25% ／ ミシック 4.5% ／ ゴッド 0.5%　（倍率 ×1 ／ ×2.2 ／ ×5 ／ ×12）</p>
 <div class="seg"><button id="g1" class="on" data-a="pull" data-n="1"></button><button id="g10" class="on" data-a="pull" data-n="10"></button></div>
 <div id="gr"></div></section><section id="xf" hidden>
-<h3>👤 ユーザー名とパスワード（claude.aiで開いたとき）</h3>
-<p class="mut">ユーザー名とパスワードで、セーブデータを別の端末に引き継げます。パスワードは新規登録のときに自動で発行されます。</p>
-<div class="tb" id="xs" style="text-align:left"></div>
 <h3>📋 引き継ぎコード（ログイン不要・どこでも使えます）</h3>
-<p class="mut">コードを発行してコピーし、別の端末で貼り付けて復元すると、データを引き継げます。コードにはセーブデータがそのまま入っています。他の人に見せないでください。</p>
+<p class="mut">コードを発行してコピーし、別の端末で復元すると、データを引き継げます。コードは暗号化されていて、書き換えると復元できません。他の人には見せないでください。</p>
 <div class="seg"><button class="on" data-a="cgen">コードを発行</button><button data-a="ccopy">コピー</button></div>
-<textarea id="cc" rows="4" spellcheck="false" placeholder="ここにコードが表示されます。復元するときは、ここにコードを貼り付けてください" style="width:100%;box-sizing:border-box;font:12px ui-monospace,Menlo,Consolas,monospace;padding:.6rem;border-radius:8px;border:2px solid var(--ln);background:var(--pn);color:var(--ink);word-break:break-all"></textarea>
+<textarea id="cc" rows="4" readonly spellcheck="false" placeholder="ここにコードが表示されます（編集はできません）" style="width:100%;box-sizing:border-box;font:12px ui-monospace,Menlo,Consolas,monospace;padding:.6rem;border-radius:8px;border:2px solid var(--ln);background:var(--pn);color:var(--ink);word-break:break-all"></textarea>
+<div style="margin-top:12px"><small>復元するコードを貼り付け</small></div>
+<textarea id="ci" rows="3" spellcheck="false" placeholder="別の端末で発行したコードをここに貼り付けてください" style="width:100%;box-sizing:border-box;font:12px ui-monospace,Menlo,Consolas,monospace;padding:.6rem;border-radius:8px;border:2px solid var(--ln);background:var(--pn);color:var(--ink);word-break:break-all"></textarea>
 <div class="seg"><button id="cr" data-a="cres">コードから復元</button></div>
 <p id="cm" class="mut"></p>
 </section>
@@ -298,7 +297,7 @@ function rshop(){const c=gCost();
   $("#g1").textContent=`1回 ${c.toLocaleString()}G`;$("#g1").disabled=S.gold<c;
   $("#g10").textContent=`10連 ${(c*9).toLocaleString()}G（レア以上1つ確定）`;$("#g10").disabled=S.gold<c*9}
 function tab(n){stopA();$$("section").forEach(s=>s.hidden=s.id!==n);$$("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===n));
-  if(n=="gear")rgear();if(n=="shop")rshop();if(n=="dex")rdex();if(n=="xf")rxf();if(n=="train"){if(RUN)tr.focus();else{rst();show("st")}}}
+  if(n=="gear")rgear();if(n=="shop")rshop();if(n=="dex")rdex();if(n=="train"){if(RUN)tr.focus();else{rst();show("st")}}}
 let CUR=0;
 function stopA(){try{speechSynthesis.cancel()}catch(e){}}
 function say(p,f){if(p)speak(p[0],f)}
@@ -307,48 +306,23 @@ const sf=a=>["ATK","DEF","HP"].map((k,i)=>a[i]?k+" "+a[i]:"").filter(Boolean).jo
 const EL=P("🐀:ドブネズミ,🦆:ダック,🐓:オンドリ,🦃:ターキー,🦚:ピーコック,🦩:フラミンゴ,🦔:ハリネズミ,🦘:カンガルー,🦡:バジャー,🦥:スロース,🐕:ドッグ,🐈:キャット,🐖:ボア,🐏:ラム,🐐:ゴート,🐫:キャメル,🦙:ラマ,🐁:マウス,🦓:ゼブラ,🦧:オランウータン,🐡:パファー,🐠:トロピカル,🐟:ピラニア,🦐:シュリンプ,🐚:シェル,🦋:バタフライ,🦟:モスキート,🐒:モンキー,🦝:ラクーン,🐼:パンダ,🐨:コアラ,🐯:タイガーフェイス,🐮:カウ,🐷:ピッグ,🐵:エイプ,🐶:ドッグフェイス,🐱:キャットフェイス,🐹:ハムスター,😷:マスクマン,🥶:フリーズ,🥵:ヒート,😱:ムンク,🤯:ブレイン,🤢:グリーン,😡:レッド,🤠:カウボーイ,🧸:テディ,🎈:バルーン,🎲:ダイス,💣:ボム,🧨:ダイナマイト,🍔:バーガー,🍕:ピザ,🍩:ドーナツ,🍉:スイカ,🍎:アップル,🍓:ストロベリー,🍋:レモン,🍆:ナス,🥦:ブロッコリー,🥕:ニンジン,🌽:コーン,🍙:おにぎり,🍣:スシ");
 function edx(){const e=dx().en||{m:{},b:{}};return`<div class="dg">`+EL.map((q,i)=>{const k=e.m[i],b=e.b[i];return k||b?`<div class="dc"><div class="e">${q[0]}</div><b>${i+1}. ${q[1]}</b><br><small>討伐 ${k||0}${b?` ／ 👑${b}`:""}</small></div>`:`<div class="dc no"><div class="e">${q[0]}</div><b>${i+1}. ？？？</b></div>`}).join("")+`</div>`}
 const te=new TextEncoder(),td=new TextDecoder();
-const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const tob=a=>{let s="";const u=new Uint8Array(a);for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
 const fromb=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 async function xkey(p,salt){const m=await crypto.subtle.importKey("raw",te.encode(p),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:100000,hash:"SHA-256"},m,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
-async function xenc(p,o){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await xkey(p,salt),c=await crypto.subtle.encrypt({name:"AES-GCM",iv},k,te.encode(JSON.stringify(o)));return{s:tob(salt),i:tob(iv),d:tob(c),t:Date.now()}}
-async function xdec(p,o){const k=await xkey(p,fromb(o.s));return JSON.parse(td.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:fromb(o.i)},k,fromb(o.d))))}
-async function xid(u){const h=await crypto.subtle.digest("SHA-256",te.encode("typeQuest:"+u));return"u"+[...new Uint8Array(h)].slice(0,16).map(b=>b.toString(16).padStart(2,"0")).join("")}
-const xnorm=p=>p.toUpperCase().replace(/[^A-Z0-9]/g,"");
-function xgen(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=crypto.getRandomValues(new Uint8Array(16));return[...r].map(x=>a[x%32]).join("")}
-const xfmt=p=>p.match(/.{4}/g).join("-");
-let XDB=null,XA=null,XM="",XC=0;try{XA=JSON.parse(localStorage.getItem("typeQuestAcc"))}catch(e){}
-const xsv=()=>{try{XA?localStorage.setItem("typeQuestAcc",JSON.stringify(XA)):localStorage.removeItem("typeQuestAcc")}catch(e){}};
-const xm=h=>{XM=h;rxf()};
-const xref=async u=>XDB.doc("accounts/"+await xid(u));
-const xer=e=>"⚠️ 失敗しました（"+esc((e&&(e.code||e.message))||"error")+"）。claude.aiにサインインし、ページの編集権限があるときだけ保存できます。";
-function rxf(){const el=$("#xs");if(!el)return;const a=($("#xn")||{}).value||"",b=($("#xp")||{}).value||"";
-  el.innerHTML=!XDB?`<p>🔌 引き継ぎは、claude.aiにサインインして開いたこのページでだけ使えます（現在は接続できません）。下の「引き継ぎコード」はどこでも使えます。</p>`+(XM?`<p>${XM}</p>`:""):
-  (XA?`<p>✅ ログイン中：<b>${esc(XA.u)}</b></p><div class="seg"><button class="on" data-a="xup">☁️ いまのデータを預ける</button>${XC?`<button class="on" data-a="xdl2">⚠️ 本当に上書きする</button><button data-a="xdl0">やめる</button>`:`<button data-a="xdl1">⬇️ 預けたデータで上書き</button>`}<button data-a="xout">ログアウト</button></div>`
-  :`<div><small>ユーザー名（1〜20文字）</small></div><input id="xn" maxlength="20" autocomplete="off" placeholder="ユーザー名"><div style="margin-top:8px"><small>パスワード（ログイン時のみ入力）</small></div><input id="xp" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX-XXXX"><div class="seg"><button class="on" data-a="xreg">新規登録（パスワードを自動発行）</button><button data-a="xlog">ログイン</button></div>`)+(XM?`<p>${XM}</p>`:"");
-  if($("#xn"))$("#xn").value=a;if($("#xp"))$("#xp").value=b}
-async function xreg(){const u=(($("#xn")||{}).value||"").trim();if(!u||u.length>20)return xm("ユーザー名は1〜20文字で入力してください");
-  xm("登録中…");try{const r=await xref(u);if((await r.get()).exists)return xm("⚠️ このユーザー名はすでに使われています");
-  const p=xgen();await r.set(await xenc(p,S));XA={u,p};xsv();xm(`✅ 登録しました（${esc(u)}）<br>パスワード：<b>${xfmt(p)}</b><br><small>パスワードは再表示できません。必ず控えてください。別の端末では、ユーザー名とこのパスワードでログインします。</small>`)}catch(e){xm(xer(e))}}
-async function xlog(){const u=(($("#xn")||{}).value||"").trim(),p=xnorm(($("#xp")||{}).value||"");if(!u||!p)return xm("ユーザー名とパスワードを入力してください");
-  xm("確認中…");try{const sn=await(await xref(u)).get();if(!sn.exists)throw 0;await xdec(p,sn.data());XA={u,p};xsv();xm("✅ ログインしました："+esc(u))}catch(e){xm(e&&e.code?xer(e):"⚠️ ユーザー名またはパスワードが違います")}}
-async function xup(){try{await(await xref(XA.u)).set(await xenc(XA.p,S));xm("✅ いまのデータを預けました（"+new Date().toLocaleString()+"）")}catch(e){xm(xer(e))}}
-async function xdl(){XC=0;try{const sn=await(await xref(XA.u)).get();if(!sn.exists)return xm("⚠️ 預けたデータが見つかりません");S=await xdec(XA.p,sn.data());save();location.reload()}catch(e){xm(xer(e))}}
 let CC=0;
 const cm=m=>$("#cm").textContent=m;
-async function zc(str){if(window.CompressionStream){const st=new Blob([te.encode(str)]).stream().pipeThrough(new CompressionStream("gzip"));return"TQ1:"+tob(await new Response(st).arrayBuffer())}return"TQ0:"+tob(te.encode(str))}
-async function zd(code){const c=code.replace(/\s+/g,""),m=c.slice(0,4),b=fromb(c.slice(4));
-  if(m=="TQ1:"){const st=new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"));return td.decode(await new Response(st).arrayBuffer())}
-  if(m=="TQ0:")return td.decode(b);throw 0}
+const CK="typeQuest-transfer-key-v1",CS=te.encode("typeQuest-salt-v1");
+async function gz(u,d){const st=new Blob([u]).stream().pipeThrough(d?new DecompressionStream("gzip"):new CompressionStream("gzip"));return new Uint8Array(await new Response(st).arrayBuffer())}
+async function zc(str){const k=await xkey(CK,CS),iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},k,await gz(te.encode(str)))),o=new Uint8Array(12+c.length);o.set(iv);o.set(c,12);return"TQ2:"+tob(o)}
+async function zd(code){const c=code.replace(/\s+/g,"");if(c.slice(0,4)!="TQ2:")throw 0;const b=fromb(c.slice(4)),k=await xkey(CK,CS);return td.decode(await gz(new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},k,b.slice(12))),1))}
 async function cgen(){try{$("#cc").value=await zc(JSON.stringify(S));cm("✅ コードを発行しました（"+$("#cc").value.length.toLocaleString()+"文字）。「コピー」を押して保存してください。")}catch(e){cm("⚠️ コードを発行できませんでした")}}
 async function ccopy(){const t=$("#cc");if(!t.value)return cm("先に「コードを発行」を押してください");
   try{await navigator.clipboard.writeText(t.value);return cm("✅ コピーしました")}catch(e){}
   t.focus();t.select();t.setSelectionRange(0,1e9);let ok=0;try{ok=document.execCommand("copy")}catch(e){}cm(ok?"✅ コピーしました":"コードを選択しました。手動でコピーしてください")}
-async function cres(){const v=$("#cc").value.trim();if(!v)return cm("復元するコードを貼り付けてください");
-  let o;try{o=JSON.parse(await zd(v));if(!o||!Array.isArray(o.inv)||typeof o.gold!="number")throw 0}catch(e){CC=0;$("#cr").textContent="コードから復元";return cm("⚠️ コードが正しくありません。コピーし直してください")}
+async function cres(){const v=$("#ci").value.trim();if(!v)return cm("復元するコードを貼り付けてください");
+  let o;try{o=JSON.parse(await zd(v));if(!o||!Array.isArray(o.inv)||typeof o.gold!="number")throw 0}catch(e){CC=0;$("#cr").textContent="コードから復元";return cm(/^TQ[01]:/.test(v.replace(/\s+/g,""))?"⚠️ 古い形式のコードです。引き継ぎ元でもう一度コードを発行してください":"⚠️ コードが正しくないか、書き換えられています。発行したコードをそのまま貼り付けてください")}
   if(!CC){CC=1;$("#cr").textContent="⚠️ 本当に復元する";cm("いまのデータは消えて、コードのデータに置き換わります。よければもう一度押してください。");setTimeout(()=>{CC=0;$("#cr").textContent="コードから復元"},8000);return}
   S=o;save();location.reload()}
-(async()=>{try{if(window.claude&&claude.use)XDB=await claude.use("db")}catch(e){}if(!$("#xf").hidden)rxf()})();
 let DV=0,RC=0;const RM=()=>S.rv?1.5*S.rv:1,rvCost=()=>5000*(S.rv+1);
 function rrv(){const c=rvCost();
   $("#rv").innerHTML=`<b>🔄 リバース（強くてニューゲーム）</b><br><small>現在 ${S.rv}回 ／ ATK・最大HP ×${+RM().toFixed(2)}</small><br>✅ リバースのたびにATKと最大HPが1.5倍ずつ増えます（次回は ×${1.5*(S.rv+1)}）<br>⚠️ コイン・回復薬・装備（装備中も）・踏破した階層（全難易度）がすべて消えます。図鑑・ナイトメア解放は残ります。<br>必要コイン：<b>${c.toLocaleString()}G</b>（所持 ${S.gold.toLocaleString()}G）<br>`+(RC?`<button class="on" data-a="rv2">⚠️ 本当にリバースする</button> <button data-a="rv0">やめる</button>`:`<button data-a="rv1" ${S.gold>=c?"":"disabled"}>リバースする</button>`)}
@@ -373,13 +347,6 @@ document.onclick=e=>{
   if(a=="spk"){tr.say();return tr.focus()}
   if(a=="tb"){S.bgm=S.bgm?0:1;save();rab();aini();bgmOn();return RUN?tr.focus():0}
   if(a=="tk"){S.kse=S.kse?0:1;save();rab();return RUN?tr.focus():0}
-  if(a=="xreg")return xreg();
-  if(a=="xlog")return xlog();
-  if(a=="xup")return xup();
-  if(a=="xdl1"){XC=1;return rxf()}
-  if(a=="xdl0"){XC=0;return rxf()}
-  if(a=="xdl2")return xdl();
-  if(a=="xout"){XA=null;XC=0;XM="";xsv();return rxf()}
   if(a=="cgen")return cgen();
   if(a=="ccopy")return ccopy();
   if(a=="cres")return cres();
