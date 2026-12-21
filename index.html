@@ -483,8 +483,8 @@ function nwRoom(tries){tries=tries||0;NW.room="";$("#krc").textContent="…";
     pk.on("connection",c=>nwIn(c));
     pk.on("error",e=>{if(e.type=="unavailable-id"&&tries<3){try{pk.destroy()}catch(x){}return nwRoom(tries+1)}if(!ok){clearTimeout(to);nwrs("⚠️ 通信サーバーにつながりません（"+(e.type||"error")+"）。下の「長いシリアルコード」を使ってください。");nwman(1)}})
   }catch(e){nwrs("⚠️ ルームを作れませんでした");nwman(1)}}
-function nwIn(c){let i=NW.sl.findIndex(x=>!x);if(i<0)i=NW.sl.findIndex(x=>x&&x.st=="inv");
-  if(i<0||NW.st!="host"){c.on("open",()=>{try{c.send({t:"full"});setTimeout(()=>c.close(),300)}catch(e){}});return}
+function nwIn(c){let i=[0,1,2].find(k=>!NW.sl[k]);if(i==null)i=[0,1,2].find(k=>NW.sl[k]&&NW.sl[k].st=="inv");
+  if(i==null||NW.st!="host"){c.on("open",()=>{try{c.send({t:"full"});setTimeout(()=>c.close(),300)}catch(e){}});return}
   const old=NW.sl[i];if(old)nwclose(old);const sl=NW.sl[i]={conn:c,st:"inv",name:""};nwst(i,"接続中…");
   c.on("data",d=>{try{nwHost(sl,d)}catch(e){}});c.on("close",()=>{if(NW.sl[i]===sl)nwDrop(i)});c.on("error",()=>{})}
 async function nwcopyroom(){if(!NW.room)return nwmsg("ルームコードを作成中です");try{await navigator.clipboard.writeText(NW.room);nwmsg("✅ コピーしました")}catch(e){const r=document.createRange();r.selectNodeContents($("#krc"));const g=getSelection();g.removeAllRanges();g.addRange(r);let ok=0;try{ok=document.execCommand("copy")}catch(x){}nwmsg(ok?"✅ コピーしました":"選択しました。手動でコピーしてください")}}
@@ -494,7 +494,7 @@ function nwJoinS(code){const set=t=>{$("#kgs").textContent=t};
   const to=setTimeout(()=>{if(!ok)set("⚠️ 通信サーバーにつながりません。長い招待シリアルコードで参加してください。")},12000);
   pk.on("open",()=>{const c=NW.conn=pk.connect("tqk-"+code,{reliable:true,serialization:"json"});
     c.on("open",()=>{ok=1;clearTimeout(to);const t=tot();nwsg({t:"hi",n:NW.name,atk:t.atk,def:t.def,hp:t.hp})});
-    c.on("data",d=>{try{if(d&&d.t=="full"){set("⚠️ このルームは満員、または戦闘中です");return}nwGuest(d)}catch(e){}});
+    c.on("data",d=>{try{if(d&&d.t=="full"){nwreset();nwmsg("⚠️ このルームは満員、または戦闘中です");return}nwGuest(d)}catch(e){}});
     c.on("close",()=>{if(NW.conn===c)nwLeave("ホストとの接続が切れました")});c.on("error",()=>{})});
   pk.on("error",e=>{clearTimeout(to);set(e.type=="peer-unavailable"?"⚠️ そのルームコードは見つかりません。コードを確認してください":"⚠️ 通信サーバーにつながりません（"+(e.type||"error")+"）。長い招待シリアルコードで参加してください。")})}
 async function nwJoin(code){const sc=nwnorm(code);if(sc)return nwJoinS(sc);return nwJoinL(code)}
