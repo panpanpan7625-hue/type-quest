@@ -66,6 +66,7 @@ em{color:var(--hp);font-style:normal;font-weight:700;text-align:center}
 @keyframes fxg{from{transform:scale(.2);opacity:0}to{transform:scale(1.4);opacity:.55}}
 .r4{--rc:#e040fb;background:linear-gradient(120deg,rgba(255,0,128,.22),rgba(255,200,0,.22),rgba(0,230,200,.22),rgba(120,80,255,.22));animation:rbw 2.4s linear infinite}
 @keyframes rbw{0%{box-shadow:0 0 16px #f0f}33%{box-shadow:0 0 16px #0ff}66%{box-shadow:0 0 16px #ff0}100%{box-shadow:0 0 16px #f0f}}
+.sxg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 12px;font-size:.9rem;margin-top:6px}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @keyframes gl{25%{transform:translate(-4px,2px) skew(8deg)}50%{transform:translate(3px,-3px) scale(1.05,.95)}75%{transform:translate(-2px,-1px) skew(-8deg)}}
 @keyframes glow{to{box-shadow:0 0 18px var(--c3)}}
@@ -96,10 +97,11 @@ em{color:var(--hp);font-style:normal;font-weight:700;text-align:center}
 <div class="bar" id="pl"><i id="ph"></i></div>
 <div id="tp" class="tb" hidden style="margin-bottom:8px"></div>
 <div class="tb" id="t1"><div class="w"></div><div class="m"></div><input autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ここに入力"></div>
+<div id="sxl" class="mut" style="font-size:.85rem;text-align:center;margin:4px 0"></div>
 <div class="seg" id="pots"></div>
 <div class="seg"><button data-a="spk">🔊 発音をもう一度</button><button data-a="snd" id="snd"></button></div>
 <div class="lg" id="lg"></div>
-<button data-a="rp">🔈 もう一度</button> <button data-a="home">撤退（未確保の戦利品を失う）</button>
+<button data-a="rp">🔈 もう一度</button> <div class="seg"><button data-a="pz">⏸ 一時停止（Esc）</button><button data-a="home">撤退（未確保の戦利品を失う）</button></div>
 </div>
 <div id="cp" hidden></div>
 </section>
@@ -169,7 +171,7 @@ em{color:var(--hp);font-style:normal;font-weight:700;text-align:center}
 <p id="cm" class="mut"></p>
 </section>
 
-<section id="dex" hidden><div class="seg"><button data-v="0" class="on">👾 モンスター</button><button data-v="1">🗡️ 装備</button><button data-v="2">🔁 エンドレス</button></div><p class="mut" id="dxs"></p><div id="dxl"></div>
+<section id="dex" hidden><div class="seg"><button data-v="0" class="on">👾 モンスター</button><button data-v="1">🗡️ 装備</button><button data-v="2">🔁 エンドレス</button><button data-v="3">📊 成績</button></div><p class="mut" id="dxs"></p><div id="dxl"></div>
 </section>
 <footer class="ft"><details><summary>ℹ️ このアプリについて</summary><p><b>タイピング・クエスト</b> v1.0.0</p><p>プライバシー：個人情報の収集・外部への送信は一切行いません。ゲームの進行データはこの端末の中だけに保存され、通信は行いません。</p><p>モンスターや装備の絵には、お使いの端末の絵文字を使っています。</p><button id="rs">セーブデータを削除する</button></details></footer></div>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -299,22 +301,26 @@ function typer(root,pick,done,miss,chr){
 }
 
 let RUN=0,tm=0,MODE=0,SEL=[0,0,0,0],PM=0;const FMX=m=>PM==1||PM==3?S.cl[m]:Math.min(S.cl[m]+1,100),FLR=m=>{const x=FMX(m);return Math.max(1,SEL[m]&&SEL[m]<=x?SEL[m]:x)};
-const show=i=>{["st","rn","cp"].forEach(x=>$("#"+x).hidden=x!=i);bgmOn()};
+const show=i=>{["st","rn","cp"].forEach(x=>$("#"+x).hidden=x!=i);if(i=="cp"&&SX){sxCommit();const h=$("#cp").querySelector("h3"),b=sxHtml(SX);h?h.insertAdjacentHTML("afterend",b):$("#cp").insertAdjacentHTML("afterbegin",b)}if(i=="st")sxCommit();bgmOn()};
 const log=t=>{const l=$("#lg");l.insertAdjacentHTML("afterbegin","<div>"+t+"</div>");while(l.children.length>6)l.lastChild.remove()};
-const pick=()=>{const r=RUN,mo=r&&r.mon,x=Math.random(),b=mo&&mo.boss,m=r?r.mode:0;
-  if(mo&&mo.odd)return rnd(W[2]);
-  if(m==3)return x<.85?rnd(S2):rnd(W[2]);
-  if(m==2)return x<(b?.5:.2)?rnd(S1):rnd(W[2]);
-  return rnd(W[m+(b?1:0)])};
-const tr=typer($("#t1"),pick,done,()=>{combo=0;cb();if(RUN&&RUN.pm==3){RUN.ch=0;rtp()}},n=>{combo+=n;cb()});
+const WL=P("accommodation:宿泊施設,administration:管理,approximately:およそ,architecture:建築,automatically:自動的に,championship:選手権,circumstances:状況,classification:分類,collaboration:協力,communication:通信,competitiveness:競争力,concentration:集中,consideration:考慮,constitution:憲法,construction:建設,contribution:貢献,demonstration:実演,determination:決意,disappointment:失望,discrimination:差別,documentation:文書化,entertainment:娯楽,environmental:環境の,establishment:設立,explanation:説明,fundamental:基本的な,identification:識別,implementation:実施,improvement:改善,infrastructure:基盤,international:国際的な,investigation:調査,manufacturing:製造,misunderstanding:誤解,nevertheless:それでも,organization:組織,participation:参加,personality:人格,professional:専門的な,psychological:心理的な,recommendation:推薦,relationship:関係,representative:代表,responsibility:責任,revolutionary:革命的な,sophisticated:洗練された,specification:仕様,sustainability:持続可能性,telecommunication:電気通信,transformation:変革,understanding:理解,unfortunately:残念ながら,vulnerability:脆弱性,internationalization:国際化,incomprehensible:理解できない,interdisciplinary:学際的な,counterproductive:逆効果の,uncharacteristically:らしくなく,disproportionately:不釣り合いに,straightforward:簡単な,acknowledgement:承認,entrepreneurship:起業家精神,indistinguishable:区別できない");
+const AW=[...W[0],...W[1],...W[2],...WL];
+function qpick(m,f,b,noS){const L=Math.max(0,f-1),x=Math.random();
+  const ps=noS?0:[Math.max(0,(L-40)*.003),Math.max(0,(L-20)*.003),Math.min(.6,.12+L*.004)+(b?.2:0),.85][m];
+  if(x<ps)return rnd(m==3?S2:S1);
+  let a=Math.floor(3+m*1.5+L*.06+(b?1.5:0)),z=Math.ceil(6+m*2.5+L*.12+(b?1.5:0)),C=AW.filter(w=>w[0].length>=a&&w[0].length<=z);
+  while(C.length<40){a=Math.max(3,a-1);z++;C=AW.filter(w=>w[0].length>=a&&w[0].length<=z)}
+  return rnd(C)}
+const pick=()=>{const r=RUN,mo=r&&r.mon;if(!r)return rnd(W[0]);return mo&&mo.odd?qpick(2,r.fl,0,1):qpick(r.mode,r.fl,mo&&mo.boss)};
+const tr=typer($("#t1"),pick,done,()=>{combo=0;cb();if(SX)SX.m++;if(RUN&&RUN.pm==3){RUN.ch=0;rtp()}},n=>{combo+=n;cb();if(SX){SX.c+=n;SX.mc=Math.max(SX.mc,combo)}});
 
 function rst(){rrv();rsn();const m=MD[MODE],mx=FMX(MODE),f=FLR(MODE);
   $("#md").innerHTML=MD.map((x,i)=>i==3&&!S.nm?"":`<button data-m="${i}" class="${i==MODE?"on":""}" ${i==3&&!S.nm?"disabled":""}>${i==3&&!S.nm?"🔒 ":""}${x.n}</button>`).join("");
   $("#pm").innerHTML=["通常","👑 ボスラッシュ","🔁 エンドレス","🤝 協力ボス"].map((x,i)=>`<button data-p="${i}" class="${i==PM?"on":""}">${x}</button>`).join("");
   $("#fsl").max=Math.max(1,mx);$("#fsl").value=f;$("#fsl").disabled=PM==2||((PM==1||PM==3)&&mx<1);$("[data-a=go]").disabled=(PM==1||PM==3)&&mx<1;
   $("#fn").textContent=PM==2?"🔁 第1階層から無限に挑戦":PM==1||PM==3?(mx<1?"🔒 踏破済みの階層がありません":`${PM==3?"協力ボス":"最終ボス"}：第${f}階層 ${FL[f-1][0]} ${FL[f-1][1]}の王`):`第${f}階層 ${FL[f-1][0]} ${FL[f-1][1]}`;
-  $("#pi").textContent=PM==1?`直近${Math.min(10,f)}階層分（第${Math.max(1,f-9)}〜${f}階層）のボスと連続で戦います。ボスの合間にHPが25%回復。全員倒すと戦利品を持ち帰れて、達成ボーナスでドロップ+2個。倒れると戦利品は失われます。階層の進行には影響しません。`:PM==2?`倒れるまで敵が出続け、ウェーブが進むほど強くなります（10ウェーブごとにボス）。ボスを倒すとチェックポイントで戦利品を確保しHPが30%回復。最高記録：ウェーブ ${S.eb[MODE]||0}`:PM==3?`2人で交代しながらタイプして、1体のボス（通常の2.2倍のHP）を倒します。HPは2人分の共有。次の人が6秒以内に打つと「連携」が続き、ダメージが最大+125%になります。報酬は2人分（ドロップ4個）。踏破済みの階層のボスに挑めます。`:"";$("#dt").innerHTML=`<b>踏破</b>：${S.cl[MODE]} / 100 階層（未踏破の階層には進めません）<br><b>出題</b>：${m.d}<br><b>ドロップ率</b>：`+m.t.map((v,i)=>v?["コモン","レア","ミシック","ゴッド","ドロップなし"][i]+" "+v+"%":"").filter(Boolean).join(" ／ ")+`<br><b>回復薬</b>：${PT.map((p,i)=>p[0]+"×"+S.pot[i]).join(" ")}`+(S.nm?"":"<br><small>🌑 ときどき現れる「様子のおかしいモンスター」を倒すと、何かが起こるかも…</small>")+(S.nm?"<br><small>🌑 「様子のおかしいモンスター」を倒すと様子が変な武器が手に入ります</small>":"")}
-function go(){if((PM==1||PM==3)&&S.cl[MODE]<1)return;RUN={mode:MODE,pm:PM,w:1,fe:FLR(MODE),f0:PM==1?Math.max(1,FLR(MODE)-9):0,fl:PM==1?Math.max(1,FLR(MODE)-9):PM==2?1:FLR(MODE),n:PM==1||PM==3?10:0,seg:0,cp:0,ch:0,lt:0,bag:[],hp:tot().hp,g:0,st:"fight",mon:0};RUN.hp=tot().hp;combo=0;cb();$("#lg").innerHTML="";show("rn");clearInterval(tm);tm=setInterval(tick,50);spawn();tr.focus()}
+  $("#pi").textContent=PM==1?`直近${Math.min(10,f)}階層分（第${Math.max(1,f-9)}〜${f}階層）のボスと連続で戦います。ボスの合間にHPが25%回復。全員倒すと戦利品を持ち帰れて、達成ボーナスでドロップ+2個。倒れると戦利品は失われます。階層の進行には影響しません。`:PM==2?`倒れるまで敵が出続け、ウェーブが進むほど強くなります（10ウェーブごとにボス）。ボスを倒すとチェックポイントで戦利品を確保しHPが30%回復。最高記録：ウェーブ ${S.eb[MODE]||0}`:PM==3?`2人で交代しながらタイプして、1体のボス（通常の2.2倍のHP）を倒します。HPは2人分の共有。次の人が6秒以内に打つと「連携」が続き、ダメージが最大+125%になります。報酬は2人分（ドロップ4個）。踏破済みの階層のボスに挑めます。`:"";$("#dt").innerHTML=`<b>踏破</b>：${S.cl[MODE]} / 100 階層（未踏破の階層には進めません）<br><b>出題</b>：${m.d}（階層が進むほど、単語が長く・範囲が広くなります）<br><b>ドロップ率</b>：`+m.t.map((v,i)=>v?["コモン","レア","ミシック","ゴッド","ドロップなし"][i]+" "+v+"%":"").filter(Boolean).join(" ／ ")+`<br><b>回復薬</b>：${PT.map((p,i)=>p[0]+"×"+S.pot[i]).join(" ")}`+(S.nm?"":"<br><small>🌑 ときどき現れる「様子のおかしいモンスター」を倒すと、何かが起こるかも…</small>")+(S.nm?"<br><small>🌑 「様子のおかしいモンスター」を倒すと様子が変な武器が手に入ります</small>":"")}
+function go(){if((PM==1||PM==3)&&S.cl[MODE]<1)return;RUN={mode:MODE,pm:PM,w:1,fe:FLR(MODE),f0:PM==1?Math.max(1,FLR(MODE)-9):0,fl:PM==1?Math.max(1,FLR(MODE)-9):PM==2?1:FLR(MODE),n:PM==1||PM==3?10:0,seg:0,cp:0,ch:0,lt:0,bag:[],hp:tot().hp,g:0,st:"fight",mon:0};RUN.hp=tot().hp;SX=sx0();SXc=sx0();combo=0;cb();sxl();$("#lg").innerHTML="";show("rn");clearInterval(tm);tm=setInterval(tick,50);spawn();tr.focus()}
 function spawn(){const r=RUN,m=MD[r.mode],boss=r.pm==2?r.w%10==0:r.n>=10,f=r.pm==2?(r.w-1>>1)+1:r.fl,D=f-1;let mo;
   if(!boss&&Math.random()<(S.nm?.04:.07)){mo={odd:1,e:rnd(["🫥","🙃","👽","🥴"]),nm:"？？？",hits:3,mh:3,t:0,lim:18000};log("⚠️ 様子のおかしい何かが現れた！消える前に倒せ！")}
   else{const q=r.pm==2?EL[D%EL.length]:FL[D%100],h=Math.round(40*1.06**D*m.h*(boss?8:1)*(r.pm==3?2.2:1)*(.85+Math.random()*.3));
@@ -329,15 +335,15 @@ function bar(){const r=RUN,mo=r.mon,t=tot();r.hp=Math.min(r.hp,t.hp);
   $("#ph").style.width=Math.max(0,r.hp/t.hp*100)+"%";$("#pht").textContent=Math.max(0,r.hp)+" / "+t.hp;
   $("#bag").innerHTML="🎒"+(r.bag.length?r.bag.map(it=>`<span class="bg r${it.r}">${SL[it.s].i}</span>`).join(""):" 空");
   $("#pots").innerHTML=PT.map((p,i)=>`<button data-a="pot" data-i="${i}" ${S.pot[i]&&r.hp<t.hp?"":"disabled"}>${p[0]} ×${S.pot[i]}</button>`).join("")}
-function tick(){const r=RUN;if(!r||r.st!="fight"||$("#train").hidden||!$("#fx").hidden)return;const mo=r.mon;
+function tick(){const r=RUN;if(!r||r.st!="fight"||$("#train").hidden||!$("#fx").hidden)return;if(SX){SX.ms+=50;if(SX.ms%500==0)sxl()}const mo=r.mon;
   if(mo.odd){mo.t+=50;$("#bg").style.width=100-mo.t/mo.lim*100+"%";if(mo.t>=mo.lim){log("🌫️ 謎の影は消えてしまった…");spawn()}return}
   r.g+=50;
   if(r.g>=mo.iv){r.g=0;const d=Math.max(1,Math.round(mo.atk*50/(50+tot().def)));r.hp-=d;log(`💢 ${mo.nm}の攻撃！ ${d} ダメージ`);an("#pl","hit");bar();if(r.hp<=0)return lose()}
   $("#bg").style.width=r.g/mo.iv*100+"%"}
 function done(w){const r=RUN;if(!r||r.st!="fight")return;const mo=r.mon;
-  if(mo.odd){mo.hits--;log("✨ 効いている…！");an("#bo","hit");bar();if(mo.hits<=0)oddWin();return}
-  const sy=r.pm==3?syn(r):1,d=Math.round(tot().atk*sy*(1+w.length/10)*(1+Math.min(combo,100)*.005));mo.hp-=d;log("⚔️ "+d.toLocaleString()+" ダメージ！");an("#bo","hit");bar();if(mo.hp<=0)kill();if(r.pm==3&&r.st=="fight"){r.cp=1-r.cp;LKU=Date.now()+700;rtp()}}
-function kill(){const r=RUN,mo=r.mon,m=MD[r.mode],g=Math.round(8*1.07**(r.fl-1)*m.g*(mo.boss?(r.pm==3?12:6):1));const dgrp=r.pm==2?(dx().en=dx().en||{m:{},b:{}}):dx(),dm=dgrp[mo.boss?"b":"m"],ix=(r.fl-1)%(r.pm==2?EL.length:100);dm[ix]=(dm[ix]||0)+1;S.gold+=g;let t="💰 +"+g.toLocaleString()+"G";
+  if(mo.odd){mo.hits--;if(SX)SX.w++;log("✨ 効いている…！");an("#bo","hit");bar();if(mo.hits<=0)oddWin();return}
+  const sy=r.pm==3?syn(r):1,d=Math.round(tot().atk*sy*(1+w.length/10)*(1+Math.min(combo,100)*.005));mo.hp-=d;if(SX){SX.w++;SX.d+=d}log("⚔️ "+d.toLocaleString()+" ダメージ！");an("#bo","hit");bar();if(mo.hp<=0)kill();if(r.pm==3&&r.st=="fight"){r.cp=1-r.cp;LKU=Date.now()+700;rtp()}}
+function kill(){if(SX)SX.k++;const r=RUN,mo=r.mon,m=MD[r.mode],g=Math.round(8*1.07**(r.fl-1)*m.g*(mo.boss?(r.pm==3?12:6):1));const dgrp=r.pm==2?(dx().en=dx().en||{m:{},b:{}}):dx(),dm=dgrp[mo.boss?"b":"m"],ix=(r.fl-1)%(r.pm==2?EL.length:100);dm[ix]=(dm[ix]||0)+1;S.gold+=g;let t="💰 +"+g.toLocaleString()+"G";
   for(let j=0;j<(mo.boss?(r.pm==3?4:2):1);j++){let k=roll(m.t);if(k==4&&mo.boss)k=0;if(k<4){const it=mk(rnd(SK),k);r.bag.push(it);t+=` ／ ${SL[it.s].i}${nm(it)}（${R[k].n}）`}}
   if(!mo.boss&&Math.random()<.12){S.pot[0]++;t+=" ／ 🧪"}
   log("💥 "+mo.nm+"を倒した！ "+t);save();hd();if(r.pm==1){if(r.fl<r.fe){r.fl++;r.hp=Math.min(tot().hp,r.hp+Math.ceil(tot().hp*.25));log("💚 HPが少し回復した");return spawn()}return rushEnd()}
@@ -537,7 +543,7 @@ function nwrenderF(){const s=NW.snap;if(!s)return;
   const me=s.ps[NW.idx];$$("#kpo button").forEach((bt,i)=>{bt.textContent=PT[i][0]+" ×"+S.pot[i];bt.disabled=!(me&&me.a&&me.hp<me.mx&&S.pot[i]>0)})}
 function nwpot(i){const me=NW.snap&&NW.snap.ps[NW.idx];if(NW.st!="fight"||!me||!me.a||S.pot[i]<1||me.hp>=me.mx)return;S.pot[i]--;const h=Math.min(me.mx-me.hp,Math.ceil(me.mx*PT[i][2]));save();
   if(NW.r=="h"){const p=NW.pl[0];p.hp+=h;nwlog(`${PT[i][0]} ${p.n}が回復`);nwbc()}else{nwsg({t:"heal",h});me.hp+=h;nwrenderF()}}
-const nwpick=()=>{const m=NW.mode,x=Math.random();if(m==3)return x<.85?rnd(S2):rnd(W[2]);if(m==2)return x<.5?rnd(S1):rnd(W[2]);return rnd(W[m+1])};
+const nwpick=()=>qpick(NW.mode,NW.fl,1);
 function nwDone(w){if(NW.st!="fight")return;const me=NW.snap&&NW.snap.ps[NW.idx];if(!me||!me.a)return;const d=Math.round(tot().atk*(1+w.length/10)*(1+Math.min(NW.cb,100)*.005));if(NW.r=="h")nwHit(0,d);else nwsg({t:"hit",d})}
 const nwt=typer($("#kt3"),nwpick,nwDone,()=>{NW.cb=0},n=>{NW.cb+=n});
 function nwrewards(w){if(NW.done)return;NW.done=1;NW.st="end";clearInterval(NW.tm);nwpanel("kpr");let h;
@@ -550,12 +556,27 @@ function nwrewards(w){if(NW.done)return;NW.done=1;NW.st="end";clearInterval(NW.t
 function nwreset(){clearInterval(NW.tm);NW.sl.forEach(x=>x&&nwclose(x));try{NW.pc&&NW.pc.close()}catch(e){}try{NW.conn&&NW.conn.close()}catch(e){}try{NW.peer&&NW.peer.destroy()}catch(e){}
   NW={r:0,st:"idle",sl:[],pl:[],mode:NW.mode||0,fl:NW.fl||1,cb:0,idx:0,lg:[]};nwsl();nwman(0);nwpanel("kp0");nwmsg("");bgmOn()}
 nwsl();
+let SX=null,SXc=null;
+const sx0=()=>({c:0,m:0,w:0,k:0,d:0,ms:0,mc:0,cnt:0});
+const sxs=x=>({wpm:x.ms>3000?Math.round(x.c/5/(x.ms/60000)):0,acc:x.c+x.m?Math.round(x.c/(x.c+x.m)*100):100});
+const sxt=ms=>Math.floor(ms/60000)+":"+String(Math.floor(ms/1000)%60).padStart(2,"0");
+function sxl(){const e=$("#sxl");if(!e||!SX)return;const q=sxs(SX);e.textContent=`⚡ ${q.wpm} WPM ／ 🎯 ${q.acc}% ／ 🔥 最大コンボ ${SX.mc} ／ ⏱ ${sxt(SX.ms)}`}
+function sxCommit(){if(!SX)return;const T=S.stt=S.stt||{c:0,m:0,w:0,k:0,d:0,ms:0,mc:0,runs:0,bw:0};
+  for(const k of["c","m","w","k","d","ms"])T[k]+=SX[k]-SXc[k];T.mc=Math.max(T.mc,SX.mc);if(!SX.cnt){SX.cnt=1;T.runs++}
+  if(SX.ms>10000)T.bw=Math.max(T.bw,sxs(SX).wpm);SXc={...SX};save()}
+function sxHtml(x){const q=sxs(x);return`<div class="tb" style="margin:8px 0;text-align:left;color:var(--ink)"><b>📊 ここまでの成績</b><div class="sxg"><span>⚡ 速度 <b>${q.wpm}</b> WPM</span><span>🎯 正確率 <b>${q.acc}%</b></span><span>🔥 最大コンボ <b>${x.mc}</b></span><span>⌨️ 入力 <b>${x.c}</b>文字</span><span>❌ ミス <b>${x.m}</b></span><span>📝 単語 <b>${x.w}</b></span><span>👾 撃破 <b>${x.k}</b></span><span>💥 総ダメージ <b>${x.d.toLocaleString()}</b></span><span>⏱ 時間 <b>${sxt(x.ms)}</b></span></div></div>`}
+function sxAll(){if(SX)sxCommit();const T=S.stt||{c:0,m:0,w:0,k:0,d:0,ms:0,mc:0,runs:0,bw:0},q=sxs(T),h=Math.floor(T.ms/3600000),mi=Math.floor(T.ms/60000)%60;
+  const row=(a,b)=>`<div class="row" style="border-bottom:1px solid var(--ln)"><span>${a}</span><b>${b}</b></div>`;
+  return`<div class="tb" style="text-align:left"><b>📊 通算成績</b>`+row("出発した回数",T.runs)+row("平均速度",q.wpm+" WPM")+row("自己ベスト速度（1回の出発）",T.bw+" WPM")+row("正確率",q.acc+"%")+row("入力した文字数",T.c.toLocaleString())+row("ミスタイプ",T.m.toLocaleString())+row("打った単語・英文",T.w.toLocaleString())+row("最大コンボ",T.mc)+row("倒した敵",T.k.toLocaleString())+row("与えた総ダメージ",T.d.toLocaleString())+row("総プレイ時間",h+"時間"+mi+"分")+`</div><div class="tb" style="text-align:left;margin-top:8px"><b>🏅 到達記録</b>`+MD.map((x,i)=>i==3&&!S.nm?"":row(x.n,`踏破 ${S.cl[i]}階層 ／ エンドレス最高 ${S.eb[i]||0}ウェーブ`)).join("")+row("リバース回数",S.rv)+`</div>`}
+function pauseRun(){const r=RUN;if(!r||r.st!="fight"||!$("#fx").hidden)return;if(document.activeElement)document.activeElement.blur();try{speechSynthesis.cancel()}catch(e){}
+  $("#fx").hidden=0;$("#fxb").innerHTML=`<div class="tb" style="text-align:left;color:var(--ink)"><h3 style="margin-top:0">⏸ 一時停止中</h3><p class="mut" style="margin:0 0 6px">時間は止まっています。</p>${SX?sxHtml(SX):""}<div class="seg"><button class="on" data-a="prs">▶ 再開（Esc）</button><button data-a="pq">撤退（未確保の戦利品を失う）</button></div></div>`}
+const pausing=()=>!$("#fx").hidden&&$("#fxb").querySelector("[data-a=prs]");
 let DV=0,RC=0;const RM=()=>S.rv?1.5*S.rv:1,rvCost=()=>5000*(S.rv+1);
 function rrv(){const c=rvCost();
   $("#rv").innerHTML=`<b>🔄 リバース（強くてニューゲーム）</b><br><small>現在 ${S.rv}回 ／ ATK・最大HP ×${+RM().toFixed(2)}</small><br>✅ リバースのたびにATKと最大HPが1.5倍ずつ増えます（次回は ×${1.5*(S.rv+1)}）<br>⚠️ コイン・回復薬・装備（装備中も）・踏破した階層（全難易度）がすべて消えます。図鑑・ナイトメア解放は残ります。<br>必要コイン：<b>${c.toLocaleString()}G</b>（所持 ${S.gold.toLocaleString()}G）<br>`+(RC?`<button class="on" data-a="rv2">⚠️ 本当にリバースする</button> <button data-a="rv0">やめる</button>`:`<button data-a="rv1" ${S.gold>=c?"":"disabled"}>リバースする</button>`)}
 function rdex(){const d=dx(),tg=SK.reduce((a,k)=>a+SL[k].V.reduce((s,V)=>s+(V.o?3:4)+(k=="weapon"?1:0),0),0);$$("[data-v]").forEach(b=>b.classList.toggle("on",+b.dataset.v===DV));
   $("#dxs").textContent=`モンスター ${Object.keys(d.m).length}/100 ／ ボス ${Object.keys(d.b).length}/100 ／ 装備 ${Object.keys(d.g).length}/${tg} ／ エンドレス ${Object.keys((d.en||{m:{}}).m).length}/${EL.length}`;
-  $("#dxl").innerHTML=DV==2?edx():DV==0?`<div class="dg">`+FL.map((q,i)=>{const k=d.m[i],b=d.b[i];return k||b?`<div class="dc"><div class="e">${q[0]}</div><b>${i+1}. ${q[1]}</b><br><small>討伐 ${k||0}${b?` ／ 👑${b}`:""}</small></div>`:`<div class="dc no"><div class="e">${q[0]}</div><b>${i+1}. ？？？</b></div>`}).join("")+(d.odd?`<div class="dc"><div class="e">🫥</div><b>謎の影</b><br><small>討伐 ${d.odd}</small></div>`:"")+`</div>`:`<p class="mut">ステータスは種類とレアリティごとに固定です（表示は強化Lv0とLv20）。強化を1レベルするごとに基礎値の+35%です。未入手のものは入手すると表示されます。</p>`+SK.map(k=>`<h3>${SL[k].i} ${SL[k].l}</h3><div class="dg">`+SL[k].V.flatMap((V,v)=>R.map((r,j)=>(V.o&&!j)||(j>3&&k!="weapon")?"":`<div class="dc${d.g[k+j+"_"+v]?"":" no"} r${j}"><div class="e">${SL[k].i}</div><b>${d.g[k+j+"_"+v]?(j>3?"創世の"+V.n[3]:V.n[j]):"？？？"}</b><br><span class="tg">${r.n}</span>${d.g[k+j+"_"+v]?`<br><small>${sf(stat({s:k,r:j,v,lv:0}))}<br>Lv20：${sf(stat({s:k,r:j,v,lv:20}))}</small>`:""}</div>`)).join("")+`</div>`).join("")}
+  $("#dxl").innerHTML=DV==3?sxAll():DV==2?edx():DV==0?`<div class="dg">`+FL.map((q,i)=>{const k=d.m[i],b=d.b[i];return k||b?`<div class="dc"><div class="e">${q[0]}</div><b>${i+1}. ${q[1]}</b><br><small>討伐 ${k||0}${b?` ／ 👑${b}`:""}</small></div>`:`<div class="dc no"><div class="e">${q[0]}</div><b>${i+1}. ？？？</b></div>`}).join("")+(d.odd?`<div class="dc"><div class="e">🫥</div><b>謎の影</b><br><small>討伐 ${d.odd}</small></div>`:"")+`</div>`:`<p class="mut">ステータスは種類とレアリティごとに固定です（表示は強化Lv0とLv20）。強化を1レベルするごとに基礎値の+35%です。未入手のものは入手すると表示されます。</p>`+SK.map(k=>`<h3>${SL[k].i} ${SL[k].l}</h3><div class="dg">`+SL[k].V.flatMap((V,v)=>R.map((r,j)=>(V.o&&!j)||(j>3&&k!="weapon")?"":`<div class="dc${d.g[k+j+"_"+v]?"":" no"} r${j}"><div class="e">${SL[k].i}</div><b>${d.g[k+j+"_"+v]?(j>3?"創世の"+V.n[3]:V.n[j]):"？？？"}</b><br><span class="tg">${r.n}</span>${d.g[k+j+"_"+v]?`<br><small>${sf(stat({s:k,r:j,v,lv:0}))}<br>Lv20：${sf(stat({s:k,r:j,v,lv:20}))}</small>`:""}</div>`)).join("")+`</div>`).join("")}
 function rf(){hd();if(!$("#gear").hidden)rgear();if(!$("#shop").hidden)rshop()}
 
 document.onclick=e=>{
@@ -590,6 +611,9 @@ document.onclick=e=>{
   if(a=="nmd"){NW.mode=i;nwdraw();return}
   if(a=="nfm"||a=="nfx"){NW.fl+=a=="nfx"?1:-1;nwdraw();return}
   if(a=="npot"){nwpot(i);return nwt.focus()}
+  if(a=="pz")return pauseRun();
+  if(a=="prs"){$("#fx").hidden=1;if(RUN)tr.focus();return}
+  if(a=="pq"){$("#fx").hidden=1;$("#rn [data-a=home]").click();return}
   if(a=="tut")return tut();
   if(a=="tn"){if(TI<TL.length-1){TI++;return rtut()}return tend()}
   if(a=="tp"){TI=Math.max(0,TI-1);return rtut()}
@@ -616,6 +640,8 @@ document.onclick=e=>{
   save();rf()};
 $("#fsl").oninput=()=>{SEL[MODE]=+$("#fsl").value;rst()};(()=>{let rc=0;$("#rs").onclick=()=>{if(!rc){rc=1;$("#rs").textContent="本当に削除しますか？もう一度押すと削除します";setTimeout(()=>{rc=0;$("#rs").textContent="セーブデータを削除する"},4000)}else{try{localStorage.removeItem("typeQuest1")}catch(e){}location.reload()}}})();hd();sl();tab("train");
 if(!S.tut){if(S.cl.some(x=>x>0)||S.rv)S.tut=1;else tut()}
+addEventListener("keydown",e=>{if(e.key!="Escape")return;if(pausing()){$("#fx").hidden=1;if(RUN)tr.focus()}else if(RUN&&RUN.st=="fight"&&!$("#rn").hidden)pauseRun()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&RUN&&RUN.st=="fight"&&!$("#rn").hidden)pauseRun()});
 rab();["pointerdown","pointerup","touchend","keydown","click"].forEach(ev=>addEventListener(ev,aini,{passive:true}));
 document.addEventListener("visibilitychange",()=>{if(document.hidden){if(AUD.b)AUD.b.pause();if(AUD.ac&&AUD.ac.state=="running")AUD.ac.suspend()}else{if(AUD.ac)AUD.ac.resume();if(S.bgm&&!AUD.fg&&AUD.b)bgmOn()}});
 </script></body></html>
